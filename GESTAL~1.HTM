@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gestalt Slot — прототип</title>
+<style>
+  :root{--sand:#f6f4f1;--clay:#e7e1da;--slateblue:#6b7c8f;--slatedk:#54626f;--sage:#8ba888;--ink:#3a3a3a;--kgu:#4a6b8a;--superv:#7fb3d5;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#ded8d0;font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink)}
+  #phone{max-width:420px;margin:0 auto;min-height:100vh;background:var(--sand);position:relative;box-shadow:0 0 40px rgba(0,0,0,.15);padding-bottom:88px;overflow:hidden}
+  .hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+  .hdr h1{margin:0;font-size:19px;color:var(--slateblue)}
+  .hdr p{margin:2px 0 0;font-size:11px;color:#9a948c}
+  .gear{border:none;background:transparent;cursor:pointer;color:#9a948c;padding:6px}
+  .daynav{position:sticky;top:0;z-index:20;background:rgba(246,244,241,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--clay);display:flex;gap:3px;padding:8px 8px}
+  .chip{flex:1;border:none;cursor:pointer;border-radius:10px;padding:8px 0;font-size:13px;font-weight:600;background:transparent;color:#6b665f;transition:.15s;display:flex;align-items:center;justify-content:center}
+  .chip.on{background:var(--slateblue);color:#fff}
+  .ctrls{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+  .sel{position:relative}
+  .sel select{appearance:none;-webkit-appearance:none;border:1px solid var(--clay);background:#fff;border-radius:10px;padding:7px 26px 7px 12px;font-size:13px;color:var(--ink);font-weight:500;cursor:pointer}
+  .sel::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#9a948c;pointer-events:none;font-size:12px}
+  .check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--clay);background:#fff;border-radius:10px;padding:6px 12px;user-select:none}
+  .check.on{border-color:var(--superv);background:rgba(127,179,213,.12);color:#2e6a91}
+  .box{width:18px;height:18px;border-radius:5px;border:2px solid #b7b1a9;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+  .check.on .box{background:var(--superv);border-color:var(--superv)}
+  .box svg{display:none}
+  .check.on .box svg{display:block}
+  main{padding:6px 12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#fff;border-radius:14px;outline:1px solid var(--clay);overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:.12s}
+  .tile:active{transform:scale(.98)}
+  .tphoto{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden}
+  .tphoto img{width:100%;height:100%;object-fit:cover;display:block}
+  .tbadge{position:absolute;top:6px;left:6px}
+  .tsuperv{position:absolute;top:6px;right:6px;background:rgba(127,179,213,.95);color:#173c4f;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+  .tbody{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .tname{font-size:14px;font-weight:700;line-height:1.2}
+  .ttimes{font-size:11px;color:#9a948c;font-weight:400;line-height:1.35}
+  .tfoot{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between;padding-top:4px}
+  .tprice{font-size:15px;font-weight:700;color:var(--ink)}
+  .kgubadge{display:inline-flex;align-items:center;gap:3px;background:var(--kgu);color:#fff;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .kgubadge svg{display:block}
+  svg{stroke-width:2}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;background:rgba(246,244,241,.96);backdrop-filter:blur(6px);padding:8px 12px}
+  .iconbtn{border:none;background:transparent;cursor:pointer;padding:8px;border-radius:8px;color:var(--ink)}
+  .hero{position:relative}
+  .hero img{width:100%;height:280px;object-fit:cover;display:block}
+  .heroname{position:absolute;inset:auto 0 0 0;padding:16px;background:linear-gradient(to top,rgba(0,0,0,.72),transparent);color:#fff}
+  .heroname h1{margin:0;font-size:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .motto{margin:6px 0 0;font-size:13px;font-style:italic;color:rgba(255,255,255,.9)}
+  .sec{padding:0 16px}
+  .seclabel{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#a39d95;font-weight:700;margin:18px 0 8px}
+  .svc{display:flex;gap:8px}
+  .svcbtn{flex:1;border:1px solid var(--clay);background:#fff;border-radius:12px;padding:10px;cursor:pointer;text-align:left;transition:.15s}
+  .svcbtn.on{border-color:var(--slateblue);background:rgba(107,124,143,.08)}
+  .svcbtn .t{font-size:14px;font-weight:700}
+  .svcbtn .p{font-size:13px;color:#807a72;margin-top:2px}
+  .sched{display:grid;gap:5px;align-items:center;margin-top:4px}
+  .sched .hcell{font-size:12px;font-weight:700;color:#807a72;text-align:center;padding-bottom:2px}
+  .sched .tlabel{font-size:12px;color:#807a72;font-weight:600;text-align:right;padding-right:6px;white-space:nowrap}
+  .cell{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .cell.free{background:rgba(139,168,136,.16);color:#3b6d3b;cursor:pointer;transition:.12s}
+  .cell.free:hover{background:rgba(139,168,136,.32)}
+  .cell.on{background:var(--slateblue);color:#fff}
+  .cell.none{background:transparent;color:#dcd6ce}
+  .schosen{font-size:13px;color:var(--slateblue);font-weight:600;margin:10px 0 0}
+  .bookbtn{border:none;cursor:pointer;background:var(--sage);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+  .bookbtn:disabled{opacity:.5;cursor:default}
+  .reqbox{margin:18px 0 4px;padding:14px;border:1px dashed var(--clay);border-radius:12px;background:rgba(107,124,143,.04)}
+  .reqtitle{font-size:14px;font-weight:700;margin-bottom:8px}
+  .reqrow{display:flex;gap:8px;flex-wrap:wrap}
+  .reqrow .btn{flex:1;min-width:150px}
+  .reqfld{margin-bottom:12px}
+  .reqfld label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .reqfld input,.reqfld select,.reqfld textarea{width:100%;border:1px solid var(--clay);border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+  .reqfld textarea{resize:vertical;min-height:56px}
+  .reqrow2{display:flex;gap:8px}
+  .reqtype{display:flex;gap:6px;margin-bottom:14px}
+  .reqtype button{flex:1;border:1px solid var(--clay);background:#fff;border-radius:10px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;color:#807a72}
+  .reqtype button.on{border-color:var(--slateblue);background:rgba(107,124,143,.08);color:var(--slateblue)}
+  .qrow{background:#fff;border:1px solid var(--clay);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .qtype{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .qtype.notify{background:rgba(127,179,213,.16);color:#2e6a91}
+  .qtype.propose{background:rgba(139,168,136,.18);color:#3b6d3b}
+  .qmeta{font-size:12px;color:#807a72;margin-top:4px;line-height:1.4}
+  .qdone{opacity:.55}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--clay)}
+  .tab{padding:8px 16px;font-size:14px;font-weight:700;border:none;background:transparent;cursor:pointer;color:#a39d95;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab.on{color:var(--slateblue);border-bottom-color:var(--slateblue)}
+  .tabbody{padding-top:12px;font-size:15px;line-height:1.6;color:#55504a;white-space:pre-line}
+  .kguline{display:flex;align-items:center;gap:8px;background:rgba(74,107,138,.08);border:1px solid rgba(74,107,138,.2);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--kgu);font-weight:600;margin-top:8px}
+  .link{background:none;border:none;color:var(--slateblue);font-weight:600;font-size:14px;cursor:pointer;padding:4px 0;margin-top:4px}
+  .btn{border:none;cursor:pointer;border-radius:12px;font-weight:700;color:#fff;background:var(--sage);padding:8px 16px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.blue{background:var(--slateblue)}
+  .btn.ghost{background:#fff;color:var(--slateblue);border:1px solid var(--clay)}
+  .home{padding:8px 16px 24px}
+  .promo{background:linear-gradient(135deg,#6b7c8f,#54626f);color:#fff;border-radius:16px;padding:18px;margin-bottom:18px}
+  .promo .badge{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .promo h2{margin:0 0 6px;font-size:19px}
+  .promo p{margin:0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.9)}
+  .promo .link2{display:inline-block;margin-top:12px;color:#fff;font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer}
+  .howto h3{font-size:15px;margin:0 0 12px;color:var(--ink)}
+  .step{display:flex;gap:12px;margin-bottom:14px}
+  .num{flex:0 0 auto;width:28px;height:28px;border-radius:999px;background:var(--slateblue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .step .txt{font-size:14px;line-height:1.45;color:#55504a}
+  .step .txt b{color:var(--ink)}
+  .cta{width:100%;margin-top:6px;padding:14px}
+  .form{padding:12px 16px 32px}
+  .gsrc{background:rgba(74,107,138,.07);border:1px solid rgba(74,107,138,.18);border-radius:12px;padding:14px;margin-bottom:14px}
+  .gsrc h4{margin:0 0 4px;font-size:14px;color:var(--kgu)}
+  .gsrc p{margin:0 0 10px;font-size:12px;color:#6b665f;line-height:1.45}
+  .gsrc .row{display:flex;gap:8px;flex-wrap:wrap}
+  .mtabs{display:flex;gap:4px;border-bottom:1px solid var(--clay);margin-bottom:12px}
+  .mtab{padding:8px 12px;font-size:13px;font-weight:700;border:none;background:transparent;cursor:pointer;color:#a39d95;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .mtab.on{color:var(--slateblue);border-bottom-color:var(--slateblue)}
+  .mrow{background:#fff;border:1px solid var(--clay);border-radius:12px;padding:10px;margin-bottom:10px}
+  .mrhead{display:flex;gap:10px;align-items:center}
+  .mavatar{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+  .mrinfo{flex:1;min-width:0}
+  .mname{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .mserv{font-size:12px;color:#807a72;margin-top:1px}
+  .mslotsum{font-size:11px;color:#9a948c;margin-top:1px}
+  .pill{border:1px solid var(--clay);background:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:#9a948c;white-space:nowrap;flex:0 0 auto}
+  .pill.on{border-color:#8ba888;background:rgba(139,168,136,.14);color:#3b6d3b}
+  .mexp{margin-top:8px;background:none;border:none;color:var(--slateblue);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0}
+  .sday{font-size:12px;color:#807a72;margin:8px 0 3px}
+  .slotchips{display:flex;flex-wrap:wrap;gap:5px}
+  .slotchip{border:none;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer}
+  .slotchip.free{background:rgba(139,168,136,.16);color:#3b6d3b}
+  .slotchip.booked{background:rgba(200,70,70,.13);color:#a33}
+  .divider{display:flex;align-items:center;gap:10px;color:#a39d95;font-size:12px;margin:4px 0 14px;font-weight:600}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--clay)}
+  .fld{margin-bottom:14px}
+  .fld label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
+  .fld input[type=text],.fld input[type=number],.fld textarea{width:100%;border:1px solid var(--clay);border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;color:var(--ink);background:#fff}
+  .fld textarea{resize:vertical;min-height:64px}
+  .hint{font-size:11px;color:#9a948c;margin-top:4px}
+  .photoup{display:flex;align-items:center;gap:12px}
+  .photoprev{width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--clay);border:1px solid var(--clay)}
+  .filebtn{border:1px solid var(--clay);background:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--slateblue);cursor:pointer}
+  .svcrow{display:flex;align-items:center;gap:10px;border:1px solid var(--clay);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
+  .svcrow .price{width:110px;position:relative}
+  .svcrow .price input{width:100%;padding-right:24px}
+  .svcrow .cur{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#9a948c;font-size:13px}
+  .svcrow.off{opacity:.5}
+  .achk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;user-select:none}
+  .consult{position:fixed;right:calc(50% - 210px + 16px);z-index:30;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--slateblue);border:1px solid var(--clay);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.15);cursor:pointer;bottom:22px}
+  .consult.lift{bottom:90px}
+  @media(max-width:452px){.consult{right:16px}}
+  .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:420px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--clay);padding:11px 16px}
+  .cartbar .row{display:flex;justify-content:space-between;align-items:center}
+  .muted{font-size:14px;color:#807a72}
+  .timer{color:#8a6d1f;font-variant-numeric:tabular-nums}
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{width:100%;max-width:420px;max-height:88vh;background:var(--sand);border-radius:16px 16px 0 0;display:flex;flex-direction:column}
+  .sheethead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--clay);padding:12px 16px}
+  .sheethead h2{margin:0;font-size:18px}
+  .freezebar{background:rgba(230,184,76,.15);color:#8a6d1f;text-align:center;padding:8px 16px;font-size:14px}
+  .items{flex:1;overflow-y:auto;padding:12px 16px}
+  .item{display:flex;gap:12px;background:#fff;border-radius:12px;padding:10px;outline:1px solid var(--clay);margin-bottom:12px}
+  .item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+  .item .info{flex:1;display:flex;flex-direction:column}
+  .item .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+  .del{border:none;background:transparent;color:#b7b1a9;cursor:pointer;padding:6px;border-radius:8px}
+  .del:hover{color:#c0392b;background:var(--clay)}
+  .privacy{font-size:12px;color:#a39d95;margin:0 0 8px}
+  .empty{text-align:center;color:#a39d95;padding:40px 0;grid-column:1/-1}
+  .fade{animation:f .18s ease}
+  @keyframes f{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="phone"></div>
+<script>
+// [id,name,img,therapyPrice,kgu,supervOn,supervPrice,visitka,about,motto]
+const RAW=[
+  ["o","Олена Ковальчук",47,2200,true,true,1900,"EAGT · магістр психології · клінічна психологія · практика з 2013 р.","Працюю з тривожними станами, вигоранням та кризами стосунків. Мій підхід — м'який, без тиску, у темпі клієнта.","Зцілює не техніка, а справжня зустріч."],
+  ["a","Андрій Мельник",12,1800,true,false,0,"Спеціаліст · соціальна робота · практика з 2016 р.","Спеціалізуюсь на роботі з чоловіками: агресія, самооцінка, професійна реалізація та стосунки.","Сила — це вміння бути вразливим."],
+  ["m","Марина Іщенко",32,1500,false,true,1300,"Магістр · педагогіка · практика з 2019 р.","Дитячо-батьківські стосунки, підліткові кризи, супровід сімей.","Кожна родина має свій темп."],
+  ["d","Дмитро Савченко",68,2500,true,true,2200,"EAGT · магістр · практика з 2010 р.","Депресивні стани, втрата сенсу, екзистенційні питання. Довготривала терапія.","Сенс не знаходять — його створюють."],
+  ["s","Софія Бондаренко",45,2000,true,false,0,"Магістр психології · практика з 2015 р.","Жіноча ідентичність, материнство, післяпологові стани та стосунки.","Бути собою — вже достатньо."],
+  ["i","Ігор Ткаченко",52,1700,false,true,1500,"Спеціаліст · практика з 2018 р.","Панічні атаки, фобії, робота зі стресом. Короткострокова терапія.","Тривога — це запрошення зупинитись."],
+  ["n","Наталія Шевчук",26,2300,true,true,2000,"EAGT · магістр · практика з 2011 р.","Травматерапія, робота з втратою та горем. Супервізую молодших колег.","Горе — це любов, якій нема куди йти."],
+  ["p","Павло Кравець",60,1600,true,false,0,"Бакалавр (у процесі сертифікації) · практика з 2020 р.","Самовизначення, тривоги, стосунки у парах.","Твій шлях починається з першого кроку."],
+  ["y","Юлія Гончар",44,1900,false,true,1600,"Магістр · практика з 2017 р.","Розлади харчової поведінки, образ тіла, самооцінка.","Тіло — не ворог, а союзник."],
+  ["r","Роман Лисенко",13,2100,true,false,0,"EAGT · магістр · практика з 2014 р.","Залежності, співзалежність, кризи середнього віку.","Зміни можливі у будь-якому віці."]
+];
+const NO_PROPOSE=new Set(["m","y"]); // acceptsRequests=false для демо
+let T=RAW.map(([id,name,img,tp,kgu,sv,svp,visitka,about,motto])=>(
+  {id,name,photo:"https://i.pravatar.cc/400?img="+img,therapyPrice:tp,kgu,supervOn:sv,supervPrice:svp,visitka,about,motto,verified:true,acceptsRequests:!NO_PROPOSE.has(id)}));
+let THMAP=Object.fromEntries(T.map(t=>[t.id,t]));
+let requests=[];
+
+function blk(t){return t<"13:00"?"morning":t<"18:00"?"day":"evening"}
+const DAYKEYS=["mon","tue","wed","thu","fri","sat","sun"];
+const TIMEPOOL=["09:00","10:00","11:30","14:00","16:00","18:30","19:30"];
+let SLOTS=[];
+(function gen(){let sid=0;DAYKEYS.forEach((wd,di)=>{for(let k=0;k<6;k++){
+  const th=T[(di*2+k)%T.length];const n=2+(k%2);const picks=new Set();
+  for(let j=0;j<n;j++)picks.add(TIMEPOOL[(di*3+k+j*2)%TIMEPOOL.length]);
+  [...picks].forEach(tm=>SLOTS.push({id:"sl"+(sid++),weekday:wd,time:tm,block:blk(tm),status:"free",thId:th.id}));
+}})})();
+
+const DAYSHORT={mon:"Пн",tue:"Вв",wed:"Ср",thu:"Чт",fri:"Пт",sat:"Сб",sun:"Нд"};
+const WLABEL={mon:"Понеділок",tue:"Вівторок",wed:"Середа",thu:"Четвер",fri:"П'ятниця",sat:"Субота",sun:"Неділя"};
+const FREEZE_MIN=12;
+
+let state={day:"mon",timeF:"all",sort:"time",supervOnly:false,view:"catalog",
+  thId:null,service:"therapy",selSlot:null,tab:"card",expanded:false,cartOpen:false,
+  mtab:"list",expTh:null,hidden:{},reqOpen:false,reqType:"notify"};
+let cart=[];const freezes={};
+let admin={photo:"",therapyOn:true,supervOn:false};
+
+function freeSlots(day){return SLOTS.filter(s=>s.weekday===day&&s.status==="free"&&!(freezes[s.id]&&freezes[s.id]>Date.now()))}
+function dayTherapists(){
+  const byTh={};
+  for(const s of freeSlots(state.day)){
+    if(state.hidden[s.thId])continue;
+    if(state.timeF!=="all"&&s.block!==state.timeF)continue;
+    (byTh[s.thId]=byTh[s.thId]||[]).push(s);
+  }
+  let list=Object.keys(byTh).map(id=>{
+    const th=THMAP[id];const slots=byTh[id].sort((a,b)=>a.time.localeCompare(b.time));
+    return {th,earliest:slots[0].time,times:slots.map(s=>s.time),price:state.supervOnly?th.supervPrice:th.therapyPrice};
+  });
+  if(state.supervOnly)list=list.filter(x=>x.th.supervOn);
+  const cmp={time:(a,b)=>a.earliest.localeCompare(b.earliest),
+    price_asc:(a,b)=>a.price-b.price||a.earliest.localeCompare(b.earliest),
+    price_desc:(a,b)=>b.price-a.price||a.earliest.localeCompare(b.earliest)}[state.sort];
+  list.sort(cmp);return list;
+}
+function freeSlots2(thId){return SLOTS.filter(s=>s.thId===thId&&s.status==="free"&&!(freezes[s.id]&&freezes[s.id]>Date.now()))}
+function freeze(id){const e=freezes[id];if(e&&e>Date.now())return;freezes[id]=Date.now()+FREEZE_MIN*60000}
+function release(id){delete freezes[id]}
+function addToCart(o){if(cart.some(i=>i.slotId===o.slotId&&i.service===o.service))return;freeze(o.slotId);cart.push({...o,frozenUntil:freezes[o.slotId]})}
+function removeFromCart(id){cart=cart.filter(i=>i.slotId!==id);release(id)}
+function cartTotal(){return cart.reduce((s,i)=>s+i.price,0)}
+function earliestLeft(){if(!cart.length)return null;const m=Math.min(...cart.map(i=>i.frozenUntil));return Math.max(0,Math.round((m-Date.now())/1000))}
+function fmt(sec){if(sec==null)return"";return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+
+setInterval(()=>{const b=cart.length;cart=cart.filter(i=>i.frozenUntil>Date.now());
+  if(cart.length!==b)render();
+  else if(cart.length){const t=document.getElementById("cartTimer");if(t)t.textContent=fmt(earliestLeft());
+    const t2=document.getElementById("barTimer");if(t2)t2.textContent="⏳ "+fmt(earliestLeft());}},1000);
+
+const IC={
+  home:'<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
+  check:'<svg width="12" height="12" fill="none" stroke="#fff" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 6"/></svg>',
+  dot:'<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 6"/></svg>',
+  book:'<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path stroke-linecap="round" d="M8 3v4M16 3v4M4 10h16"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 15.5 11 17l3.5-3.5"/></svg>',
+  chat:'<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.3 7.3L4 21l1.7-5.7A8 8 0 1 1 21 12Z"/></svg>',
+  back:'<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18 9 12l6-6"/></svg>',
+  x:'<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>',
+  gear:'<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14 2h-4l-.6 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2L10 22h4l.6-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>',
+  trash:'<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>'
+};
+function kguBadge(){return `<span class="kgubadge" title="Сертифіковано в КГУ"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 8.6 8 11 4.6-2.4 8-6 8-11V5l-8-3Z" fill="#fff"/><path d="M8.5 12 11 14.5 16 9" fill="none" stroke="#4a6b8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>КГУ</span>`}
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function money(n){return Number(n).toLocaleString("uk-UA")+" ₴"}
+
+const root=()=>document.getElementById("phone");
+function render(){
+  if(state.view==="admin")renderManager();
+  else if(state.view==="therapist")renderTherapist();
+  else if(state.day==="home")renderHome();
+  else renderCatalog();
+  if(state.view!=="admin")renderFloating();
+  if(state.cartOpen)renderModal();
+  if(state.reqOpen)renderReqModal();
+}
+function dayStrip(){
+  const home=`<button class="chip ${state.day==='home'?'on':''}" onclick="setDay('home')" title="Головна">${IC.home}</button>`;
+  const days=DAYKEYS.map(k=>`<button class="chip ${k===state.day?'on':''}" onclick="setDay('${k}')">${DAYSHORT[k]}</button>`).join("");
+  return `<div class="daynav">${home}${days}</div>`;
+}
+function headerBar(){return `<div class="hdr"><div><h1>Gestalt Slot</h1><p>Київський Гештальт Університет</p></div>
+  <button class="gear" title="Кабінет менеджера" onclick="openAdmin()">${IC.gear}</button></div>`}
+
+function renderHome(){
+  const steps=[
+    ["Оберіть день тижня","Угорі — стрічка днів. Кожного дня доступні різні терапевти."],
+    ["Скористайтесь фільтрами","Час доби, сортування за ціною, або флажок «Супервізія»."],
+    ["Відкрийте картку терапевта","Значок "+kguBadge()+" означає сертифікацію в КГУ. Натисніть плитку, щоб побачити розклад, візитку й девіз."],
+    ["Оберіть послугу й час","У картці виберіть терапію або супервізію та вільний слот. Немає зручного часу — залиште заявку терапевту."],
+    ["Оплатіть онлайн","Після оплати Telegram-бот автоматично створить чат «ви + терапевт»."]
+  ];
+  root().innerHTML=`${headerBar()}${dayStrip()}
+    <div class="home">
+      <div class="promo"><span class="badge">Київський Гештальт Університет</span>
+        <h2>Психотерапія з перевіреними спеціалістами</h2>
+        <p>КГУ — провідний осередок гештальт-освіти в Україні. Наші терапевти проходять сертифікацію та регулярну супервізію.</p>
+        <span class="link2" onclick="consult()">Дізнатися про університет →</span></div>
+      <div class="howto"><h3>Як користуватися застосунком</h3>
+        ${steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div class="txt"><b>${s[0]}.</b> ${s[1]}</div></div>`).join("")}
+        <button class="btn blue cta" onclick="setDay('mon')">Переглянути терапевтів →</button></div>
+    </div>`;
+}
+
+function renderCatalog(){
+  const ctrls=`<div class="ctrls">
+    <span class="sel"><select onchange="setTimeF(this.value)">
+      <option value="all"${state.timeF==="all"?" selected":""}>Час: усі</option>
+      <option value="morning"${state.timeF==="morning"?" selected":""}>Ранок</option>
+      <option value="day"${state.timeF==="day"?" selected":""}>День</option>
+      <option value="evening"${state.timeF==="evening"?" selected":""}>Вечір</option>
+    </select></span>
+    <span class="sel"><select onchange="setSort(this.value)">
+      <option value="time"${state.sort==="time"?" selected":""}>За часом</option>
+      <option value="price_asc"${state.sort==="price_asc"?" selected":""}>Спершу дешевші</option>
+      <option value="price_desc"${state.sort==="price_desc"?" selected":""}>Спершу дорожчі</option>
+    </select></span>
+    <label class="check ${state.supervOnly?'on':''}" onclick="toggleSuperv()"><span class="box">${IC.check}</span>Супервізія</label>
+  </div>`;
+  const list=dayTherapists();
+  const tiles=list.length?`<div class="grid">${list.map(tileHtml).join("")}</div>`
+    :`<div class="grid"><p class="empty">За вашими фільтрами нікого не знайдено.<br>Змініть день або вимкніть флажок «Супервізія».</p></div>`;
+  root().innerHTML=`${headerBar()}${dayStrip()}${ctrls}<main>${tiles}</main>`;
+}
+function tileHtml(x){
+  const t=x.th;
+  return `<div class="tile fade" onclick="openTh('${t.id}')">
+    <div class="tphoto"><img src="${t.photo}" alt="">
+      ${t.kgu?`<span class="tbadge">${kguBadge()}</span>`:""}
+      ${t.supervOn&&!state.supervOnly?`<span class="tsuperv">супервізія</span>`:""}</div>
+    <div class="tbody"><div class="tname">${t.name}</div>
+      <div class="ttimes">${x.times.join(", ")}</div>
+      <div class="tfoot"><span class="tprice">${money(x.price)}</span></div></div>
+  </div>`;
+}
+
+function scheduleTable(slots){
+  const days=DAYKEYS.filter(d=>slots.some(s=>s.weekday===d));
+  const times=[...new Set(slots.map(s=>s.time))].sort();
+  if(!days.length)return '<p class="muted">Немає вільних слотів.</p>';
+  let h=`<div class="sched" style="grid-template-columns:46px repeat(${days.length},1fr)"><div></div>`;
+  h+=days.map(d=>`<div class="hcell">${DAYSHORT[d]}</div>`).join("");
+  for(const tm of times){h+=`<div class="tlabel">${tm}</div>`;
+    for(const d of days){const sl=slots.find(s=>s.weekday===d&&s.time===tm);
+      if(!sl)h+=`<div class="cell none">·</div>`;
+      else h+=`<div class="cell free ${sl.id===state.selSlot?'on':''}" onclick="setSel('${sl.id}')">${IC.dot}</div>`;}}
+  return h+`</div>`;
+}
+
+function renderTherapist(){
+  const t=THMAP[state.thId];
+  if(!t.supervOn&&state.service==="supervision")state.service="therapy";
+  const slots=freeSlots2(t.id);
+  if(!state.selSlot||!slots.some(s=>s.id===state.selSlot))state.selSlot=slots.slice().sort((a,b)=>(DAYKEYS.indexOf(a.weekday)-DAYKEYS.indexOf(b.weekday))||a.time.localeCompare(b.time))[0]?.id;
+  const sel=slots.find(s=>s.id===state.selSlot);
+  const price=state.service==="supervision"?t.supervPrice:t.therapyPrice;
+  const svc=`<div class="svc">
+    <button class="svcbtn ${state.service==='therapy'?'on':''}" onclick="setService('therapy')"><div class="t">Терапія</div><div class="p">${money(t.therapyPrice)}</div></button>
+    ${t.supervOn?`<button class="svcbtn ${state.service==='supervision'?'on':''}" onclick="setService('supervision')"><div class="t">Супервізія</div><div class="p">${money(t.supervPrice)}</div></button>`:""}</div>`;
+  const about=t.about;const isLong=about.length>170;
+  const aboutShown=(isLong&&!state.expanded)?about.slice(0,170)+"…":about;
+  const tabBody=state.tab==="card"
+    ?esc(t.visitka)+(t.kgu?`<div class="kguline">${kguBadge()} Сертифікований терапевт Київського Гештальт Університету</div>`:"")
+    :esc(aboutShown)+(isLong?`<div><button class="link" onclick="toggleExp()">${state.expanded?'Згорнути':'Подробиці'}</button></div>`:"");
+  const noFree=slots.length===0;
+  root().innerHTML=`
+    <div class="topbar"><button class="iconbtn" onclick="goCatalog()">${IC.back}</button><span class="muted">Назад до вітрини</span></div>
+    <div class="hero"><img src="${t.photo.replace('/400?','/600?')}" alt="">
+      <div class="heroname"><h1>${t.name} ${t.kgu?kguBadge():""}</h1><p class="motto">«${esc(t.motto)}»</p></div></div>
+    <div class="sec">
+      <div class="seclabel">Послуга</div>${svc}
+      <div class="seclabel">Розклад — оберіть вільний слот</div>${scheduleTable(slots)}
+      ${sel?`<div class="schosen">Обрано: ${WLABEL[sel.weekday]}, ${sel.time}</div>`:""}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px">
+        <div class="tprice" style="font-size:24px">${money(price)}</div>
+        <button class="bookbtn" ${sel?"":"disabled"} onclick="bookTh()">${IC.book} Забронювати</button></div>
+      <div class="reqbox">
+        <div class="reqtitle">${noFree?"Немає вільних слотів":"Не знайшли зручний час?"}</div>
+        <div class="reqrow">
+          <button class="btn ghost" onclick="openReq('notify')">Сповістити про вільний слот</button>
+          ${t.acceptsRequests?`<button class="btn ghost" onclick="openReq('propose')">Запропонувати свій час</button>`:""}
+        </div>
+        ${t.acceptsRequests?"":'<div class="hint">Цей терапевт зараз не приймає пропозиції власного часу.</div>'}
+      </div>
+      <div class="tabs">
+        <button class="tab ${state.tab==='card'?'on':''}" onclick="setTab('card')">Візитка</button>
+        <button class="tab ${state.tab==='about'?'on':''}" onclick="setTab('about')">Про мене</button></div>
+      <div class="tabbody">${tabBody}</div><div style="height:24px"></div>
+    </div>`;
+}
+function bookTh(){
+  const t=THMAP[state.thId];const sel=freeSlots2(t.id).find(s=>s.id===state.selSlot);if(!sel)return;
+  const price=state.service==="supervision"?t.supervPrice:t.therapyPrice;
+  const label=state.service==="supervision"?"Супервізія":"Терапія";
+  addToCart({slotId:sel.id,thId:t.id,name:t.name,photo:t.photo,price,weekday:sel.weekday,time:sel.time,service:state.service,serviceLabel:label});
+  state.cartOpen=true;render();
+}
+
+/* ---------- Заявки клієнта ---------- */
+function openReq(type){const t=THMAP[state.thId];if(type==="propose"&&t&&!t.acceptsRequests)return;state.reqType=type;state.reqOpen=true;render();}
+function closeReq(){state.reqOpen=false;document.querySelectorAll(".overlay").forEach(e=>e.remove())}
+function setReqType(type){const t=THMAP[state.thId];if(type==="propose"&&t&&!t.acceptsRequests)return;state.reqType=type;render();}
+function renderReqModal(){
+  document.querySelectorAll(".overlay").forEach(e=>e.remove());
+  const t=THMAP[state.thId];const ov=document.createElement("div");ov.className="overlay";
+  ov.onclick=e=>{if(e.target===ov)closeReq()};
+  const dayOpts=DAYKEYS.map(d=>`<option value="${d}">${WLABEL[d]}</option>`).join("");
+  const propose=state.reqType==="propose";
+  const typeSwitch=`<div class="reqtype">
+    <button class="${!propose?'on':''}" onclick="setReqType('notify')">Сповістити про слот</button>
+    ${t.acceptsRequests?`<button class="${propose?'on':''}" onclick="setReqType('propose')">Запропонувати час</button>`:""}</div>`;
+  const proposeFields=`
+    <div class="reqrow2">
+      <div class="reqfld" style="flex:1"><label>День</label><select id="rq_day">${dayOpts}</select></div>
+      <div class="reqfld" style="width:120px"><label>Час</label><input id="rq_time" type="time" value="18:00"></div>
+    </div>
+    <div class="reqfld"><label>Коментар (необовʼязково)</label><textarea id="rq_note" placeholder="Напр., бажано онлайн, будь-який день після 18:00"></textarea></div>`;
+  const notifyText=`<p class="muted" style="margin:0 0 12px">Ми повідомимо вас, щойно <b>${t.name}</b> відкриє вільний слот. Терапевт побачить вашу заявку в кабінеті менеджера.</p>`;
+  ov.innerHTML=`<div class="sheet">
+    <div class="sheethead"><h2>Заявка терапевту</h2><button class="iconbtn" onclick="closeReq()">${IC.x}</button></div>
+    <div class="items">
+      ${typeSwitch}
+      ${propose?proposeFields:notifyText}
+      <div class="reqfld"><label>Ваш контакт (Telegram / телефон)</label><input id="rq_contact" type="text" placeholder="@username або +380..."></div>
+      <button class="btn blue" style="width:100%;padding:13px" onclick="submitReq()">Надіслати заявку</button>
+      <p class="privacy" style="margin-top:10px">Заявка передається менеджеру та терапевту. Це не бронювання — терапевт звʼяжеться з вами.</p>
+    </div></div>`;
+  document.body.appendChild(ov);
+}
+function submitReq(){
+  const t=THMAP[state.thId];
+  const contact=(document.getElementById("rq_contact").value||"").trim();
+  if(!contact){alert("Вкажіть, будь ласка, ваш контакт для звʼязку.");return;}
+  const req={id:"q"+Date.now(),thId:t.id,thName:t.name,type:state.reqType,contact,status:"new",created:Date.now()};
+  if(state.reqType==="propose"){
+    req.weekday=document.getElementById("rq_day").value;
+    req.time=document.getElementById("rq_time").value||"";
+    req.note=(document.getElementById("rq_note").value||"").trim();
+  }
+  requests.unshift(req);state.reqOpen=false;
+  alert(state.reqType==="propose"
+    ? "Заявку надіслано. "+t.name+" розгляне запропонований час і звʼяжеться з вами."
+    : "Готово! Ми сповістимо вас, щойно "+t.name+" відкриє вільний слот.");
+  render();
+}
+function markReqDone(id){const q=requests.find(r=>r.id===id);if(q)q.status=q.status==="new"?"done":"new";render();}
+
+/* ---------- Кабінет менеджера ---------- */
+function renderManager(){
+  const src=`<div class="gsrc">
+    <h4>Джерело карток — Google-таблиця</h4>
+    <p>Терапевти заповнюють Google-форму (профіль + доступність) → рядок потрапляє у Google-таблицю → застосунок підтягує картки. Куплений слот автоматично отримує статус «заброньовано» у таблиці.</p>
+    <div class="row">
+      <button class="btn blue" onclick="syncSheet()">Синхронізувати зараз</button>
+      <button class="btn ghost" onclick="openForm()">Google-форма для терапевтів</button>
+    </div></div>`;
+  const newReq=requests.filter(r=>r.status==="new").length;
+  const subtabs=`<div class="mtabs">
+    <button class="mtab ${state.mtab==='list'?'on':''}" onclick="setMtab('list')">Терапевти</button>
+    <button class="mtab ${state.mtab==='requests'?'on':''}" onclick="setMtab('requests')">Заявки${newReq?" · "+newReq:""}</button>
+    <button class="mtab ${state.mtab==='add'?'on':''}" onclick="setMtab('add')">Додати</button></div>`;
+  const body=state.mtab==='add'?addForm():state.mtab==='requests'?requestList():therapistList();
+  root().innerHTML=`<div class="topbar"><button class="iconbtn" onclick="goCatalog()">${IC.back}</button><span class="muted">Кабінет менеджера</span></div>
+    <div class="form">${src}${subtabs}${body}</div>`;
+  if(state.mtab==='add')syncAdminBoxes();
+}
+function therapistList(){
+  return T.map(t=>{
+    const slots=SLOTS.filter(s=>s.thId===t.id);
+    const free=slots.filter(s=>s.status==="free").length;
+    const booked=slots.filter(s=>s.status==="booked").length;
+    const hidden=!!state.hidden[t.id];const exp=state.expTh===t.id;
+    const serv=[t.therapyPrice?("Терапія "+money(t.therapyPrice)):"",t.supervOn?("Супервізія "+money(t.supervPrice)):""].filter(Boolean).join(" · ");
+    return `<div class="mrow">
+      <div class="mrhead">
+        <img class="mavatar" src="${t.photo}" alt="">
+        <div class="mrinfo">
+          <div class="mname">${t.name} ${t.kgu?kguBadge():""}</div>
+          <div class="mserv">${serv||"—"}</div>
+          <div class="mslotsum">вільно ${free} · заброньовано ${booked}</div>
+        </div>
+        <button class="pill ${hidden?'':'on'}" onclick="toggleHidden('${t.id}')">${hidden?'Прихований':'Активний'}</button>
+      </div>
+      <div style="margin-top:8px"><button class="pill ${t.acceptsRequests?'on':''}" onclick="toggleReqOpt('${t.id}')">Пропозиції часу: ${t.acceptsRequests?'увімк.':'вимк.'}</button></div>
+      <button class="mexp" onclick="toggleExpTh('${t.id}')">${exp?'Сховати слоти ▲':'Показати слоти ▼'}</button>
+      ${exp?slotEditor(t.id):""}
+    </div>`;
+  }).join("");
+}
+function slotEditor(thId){
+  const slots=SLOTS.filter(s=>s.thId===thId);
+  if(!slots.length)return '<div class="hint">Слотів ще немає.</div>';
+  const byDay={};slots.forEach(s=>(byDay[s.weekday]=byDay[s.weekday]||[]).push(s));
+  let h='<div style="margin-top:6px">';
+  DAYKEYS.filter(d=>byDay[d]).forEach(d=>{
+    h+=`<div class="sday">${WLABEL[d]}</div><div class="slotchips">`;
+    byDay[d].sort((a,b)=>a.time.localeCompare(b.time)).forEach(s=>{
+      const st=s.status==="booked"?"booked":"free";
+      h+=`<button class="slotchip ${st}" onclick="toggleSlot('${s.id}')">${s.time}${s.status==="booked"?" ✕":""}</button>`;
+    });
+    h+='</div>';
+  });
+  return h+'<div class="hint">Натисніть на слот, щоб зробити його вільним/заброньованим вручну.</div></div>';
+}
+function requestList(){
+  if(!requests.length)return '<p class="empty" style="grid-column:auto">Заявок ще немає.<br>Вони зʼявляться тут, коли клієнт залишить запит на сторінці терапевта.</p>';
+  return requests.map(q=>{
+    const done=q.status==="done";
+    const label=q.type==="propose"?"Пропонує час":"Чекає на слот";
+    const cls=q.type==="propose"?"propose":"notify";
+    const when=q.type==="propose"?`${WLABEL[q.weekday]||""}, ${q.time||""}`:"будь-який вільний слот";
+    return `<div class="qrow ${done?'qdone':''}">
+      <div class="qtop"><div style="font-weight:700">${q.thName}</div><span class="qtype ${cls}">${label}</span></div>
+      <div class="qmeta">Бажаний час: ${when}<br>Контакт: ${esc(q.contact)}${q.note?`<br>Коментар: ${esc(q.note)}`:""}</div>
+      <div style="margin-top:8px"><button class="btn ghost" style="padding:7px 12px;font-size:13px" onclick="markReqDone('${q.id}')">${done?"Повернути в роботу":"Позначити опрацьованою"}</button></div>
+    </div>`;
+  }).join("");
+}
+function addForm(){
+  return `
+    <div class="fld"><label>Фотографія</label>
+      <div class="photoup"><img class="photoprev" id="ph_prev" src="${admin.photo||'https://i.pravatar.cc/200?img=5'}" alt="">
+        <label class="filebtn">Завантажити фото<input type="file" accept="image/*" style="display:none" onchange="onPhoto(event)"></label></div>
+      <div class="hint">У формі для терапевтів фото вноситься посиланням (URL).</div></div>
+    <div class="fld"><label>Прізвище, ім'я</label><input id="f_name" type="text" placeholder="Напр., Олена Ковальчук"></div>
+    <div class="fld"><label class="achk"><span class="box" id="kgu_box" style="border-color:#4a6b8a">${IC.check}</span>
+      <span onclick="toggleAKgu(event)">Сертифікований у КГУ</span></label><input type="hidden" id="f_kgu" value="1"></div>
+    <div class="fld"><label class="achk"><span class="box" id="req_box" style="border-color:#6b7c8f">${IC.check}</span>
+      <span onclick="toggleAReq(event)">Клієнт може запропонувати свій час</span></label><input type="hidden" id="f_req" value="1">
+      <div class="hint">Якщо вимкнено — на картці терапевта не буде кнопки «Запропонувати свій час».</div></div>
+    <div class="fld"><label>Послуги та вартість</label>
+      <div class="svcrow" id="row_th"><label class="achk"><span class="box" id="th_box" style="border-color:#8ba888">${IC.check}</span>
+        <span onclick="toggleSvc('therapy',event)">Терапія</span></label>
+        <div class="price"><input id="f_thp" type="number" min="0" step="50" value="2000"><span class="cur">₴</span></div></div>
+      <div class="svcrow off" id="row_sv"><label class="achk"><span class="box" id="sv_box">${IC.check}</span>
+        <span onclick="toggleSvc('supervision',event)">Супервізія</span></label>
+        <div class="price"><input id="f_svp" type="number" min="0" step="50" value="1800" disabled><span class="cur">₴</span></div></div>
+      <div class="hint">Позначте послуги та вкажіть ціну за сесію.</div></div>
+    <div class="fld"><label>Коротка візитка</label><textarea id="f_visitka" placeholder="Акредитація · ступінь · спеціальність · стаж"></textarea></div>
+    <div class="fld"><label>Про мене</label><textarea id="f_about" placeholder="Шлях, теми роботи, підхід…" style="min-height:96px"></textarea></div>
+    <div class="fld"><label>Девіз</label><input id="f_motto" type="text" placeholder="Ваша ключова фраза"></div>
+    <button class="btn blue" style="width:100%;padding:14px" onclick="saveTherapist()">Зберегти картку</button>`;
+}
+function syncAdminBoxes(){
+  const kb=document.getElementById("kgu_box");if(kb)kb.style.display=document.getElementById("f_kgu").value==="1"?"inline-flex":"none";
+  const qb=document.getElementById("req_box");if(qb)qb.style.display=document.getElementById("f_req").value==="1"?"inline-flex":"none";
+  const tb=document.getElementById("th_box");if(tb)tb.style.display=admin.therapyOn?"inline-flex":"none";
+  const sb=document.getElementById("sv_box");if(sb)sb.style.display=admin.supervOn?"inline-flex":"none";
+  const rt=document.getElementById("row_th");if(rt)rt.className="svcrow"+(admin.therapyOn?"":" off");
+  const rs=document.getElementById("row_sv");if(rs)rs.className="svcrow"+(admin.supervOn?"":" off");
+  const thp=document.getElementById("f_thp");if(thp)thp.disabled=!admin.therapyOn;
+  const svp=document.getElementById("f_svp");if(svp)svp.disabled=!admin.supervOn;
+}
+function onPhoto(e){const f=e.target.files[0];if(!f)return;admin.photo=URL.createObjectURL(f);document.getElementById("ph_prev").src=admin.photo;}
+function toggleAKgu(e){e.stopPropagation();const h=document.getElementById("f_kgu");h.value=h.value==="1"?"0":"1";syncAdminBoxes();}
+function toggleAReq(e){e.stopPropagation();const h=document.getElementById("f_req");h.value=h.value==="1"?"0":"1";syncAdminBoxes();}
+function toggleSvc(which,e){e.stopPropagation();if(which==="therapy")admin.therapyOn=!admin.therapyOn;else admin.supervOn=!admin.supervOn;syncAdminBoxes();}
+function syncSheet(){alert("Синхронізовано з Google-таблицею.\nПідтягнуто 10 карток терапевтів (демо).")}
+function openForm(){alert("Тут відкриється Google-форма для терапевтів.\nПісля заповнення картка автоматично з'явиться у вітрині (демо).")}
+function saveTherapist(){
+  const name=(document.getElementById("f_name").value||"").trim();
+  if(!name){alert("Вкажіть прізвище та ім'я терапевта.");return;}
+  if(!admin.therapyOn&&!admin.supervOn){alert("Оберіть хоча б одну послугу.");return;}
+  const id="new"+Date.now();
+  const th={id,name,photo:admin.photo||"https://i.pravatar.cc/400?img=5",
+    therapyPrice:admin.therapyOn?Number(document.getElementById("f_thp").value||0):Number(document.getElementById("f_svp").value||0),
+    supervOn:admin.supervOn,supervPrice:admin.supervOn?Number(document.getElementById("f_svp").value||0):0,
+    kgu:document.getElementById("f_kgu").value==="1",verified:false,acceptsRequests:document.getElementById("f_req").value==="1",
+    visitka:document.getElementById("f_visitka").value||"—",about:document.getElementById("f_about").value||"—",motto:document.getElementById("f_motto").value||""};
+  T.push(th);THMAP[id]=th;
+  let n=SLOTS.length;["09:00","11:30","16:00"].forEach(tm=>SLOTS.push({id:"sl"+(n++),weekday:"mon",time:tm,block:blk(tm),status:"free",thId:id}));
+  admin={photo:"",therapyOn:true,supervOn:false};
+  alert("Картку створено. Терапевт зʼявився у вітрині (Понеділок).");
+  state.view="catalog";state.day="mon";render();
+}
+
+function renderFloating(){
+  document.querySelectorAll(".consult,.cartbar").forEach(e=>e.remove());
+  if(state.view!=="therapist"){const cb=document.createElement("button");cb.className="consult"+(cart.length?" lift":"");
+    cb.innerHTML=IC.chat+" Консультант";cb.onclick=consult;root().appendChild(cb);}
+  if(cart.length){const bar=document.createElement("div");bar.className="cartbar";
+    bar.innerHTML=`<div class="row"><div class="muted">У броні: <b style="color:var(--ink)">${cart.length}</b> <span id="barTimer" class="timer" style="margin-left:8px">⏳ ${fmt(earliestLeft())}</span></div>
+      <button class="btn" onclick="openCart()">Оформити · ${money(cartTotal())}</button></div>`;root().appendChild(bar);}
+}
+function renderModal(){
+  document.querySelectorAll(".overlay").forEach(e=>e.remove());
+  const ov=document.createElement("div");ov.className="overlay";ov.onclick=e=>{if(e.target===ov)closeCart()};
+  const left=earliestLeft();
+  const items=cart.length?cart.map(i=>`<div class="item"><img src="${i.photo}"><div class="info">
+    <div class="muted">${WLABEL[i.weekday]}, ${i.time} · ${i.serviceLabel}</div><div style="font-weight:700">${i.name}</div>
+    <div class="foot"><span class="muted">${money(i.price)}</span>
+    <button class="del" onclick="delItem('${i.slotId}')">${IC.trash}</button></div></div></div>`).join(""):`<p class="empty">Бронювання порожнє.</p>`;
+  ov.innerHTML=`<div class="sheet">
+    <div class="sheethead"><h2>Ваше бронювання</h2><button class="iconbtn" onclick="closeCart()">${IC.x}</button></div>
+    ${cart.length&&left!=null?`<div class="freezebar">Слот(и) зарезервовано на <b id="cartTimer">${fmt(left)}</b>. Встигніть оформити.</div>`:""}
+    <div class="items">${items}<button class="link" onclick="continueSel()">+ Продовжити вибір</button></div>
+    <div style="border-top:1px solid var(--clay);background:rgba(255,255,255,.96);padding:12px 16px">
+      <p class="privacy">Натискаючи «Оформити», ви погоджуєтесь з <a href="#">політикою конфіденційності</a>. Дані про сесії захищені.</p>
+      <div class="row" style="display:flex;justify-content:space-between;align-items:center">
+        <div class="muted">Всього: <b style="font-size:18px;color:var(--ink)">${money(cartTotal())}</b></div>
+        <button class="btn" style="padding:12px 24px" ${cart.length?"":"disabled"} onclick="checkout()">Оформити</button>
+      </div></div></div>`;
+  document.body.appendChild(ov);
+}
+
+function setDay(k){state.day=k;state.view="catalog";render()}
+function setTimeF(v){state.timeF=v;render()}
+function setSort(v){state.sort=v;render()}
+function toggleSuperv(){state.supervOnly=!state.supervOnly;render()}
+function openTh(id){state.view="therapist";state.thId=id;state.service="therapy";state.selSlot=null;state.tab="card";state.expanded=false;window.scrollTo(0,0);render()}
+function goCatalog(){state.view="catalog";if(state.day==="home")state.day="mon";render()}
+function setService(s){state.service=s;render()}
+function setSel(id){state.selSlot=id;render()}
+function setTab(t){state.tab=t;render()}
+function toggleExp(){state.expanded=!state.expanded;render()}
+function openAdmin(){state.view="admin";state.mtab="list";window.scrollTo(0,0);render()}
+function setMtab(v){state.mtab=v;render()}
+function toggleHidden(id){state.hidden[id]=!state.hidden[id];render()}
+function toggleReqOpt(id){const t=THMAP[id];if(t)t.acceptsRequests=!t.acceptsRequests;render()}
+function toggleExpTh(id){state.expTh=state.expTh===id?null:id;render()}
+function toggleSlot(id){const s=SLOTS.find(x=>x.id===id);if(!s)return;s.status=s.status==="booked"?"free":"booked";if(s.status==="booked")delete freezes[id];render()}
+function openCart(){state.cartOpen=true;render()}
+function closeCart(){state.cartOpen=false;document.querySelectorAll(".overlay").forEach(e=>e.remove())}
+function delItem(id){removeFromCart(id);render()}
+function continueSel(){state.cartOpen=false;state.view="catalog";render()}
+function checkout(){
+  cart.forEach(i=>{const s=SLOTS.find(x=>x.id===i.slotId);if(s){s.status="booked";delete freezes[s.id];}});
+  const n=cart.length;cart=[];state.cartOpen=false;
+  alert("Оплата успішна (демо). "+n+" слот(и) позначено як «заброньовано» у базовій таблиці — вони зникли з вітрини.\nДалі: LiqPay + Telegram-чат.");
+  render();
+}
+function consult(){alert("Чат із консультантом / інформація про КГУ — на кроці інтеграції Telegram.")}
+
+render();
+</script>
+</body>
+</html>
